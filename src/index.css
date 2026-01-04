@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-primary: #0d1117;
+  --color-bg-secondary: #161b22;
+  --color-bg-tertiary: #21262d;
+
+  --color-text-primary: #f0f6fc;
+  --color-text-secondary: #c9d1d9;
+  --color-text-muted: #8b949e;
+
+  --color-accent-primary: #e24329;
+  /* GitLab Orange */
+  --color-accent-secondary: #fc6d26;
+  /* GitLab Accent */
+  --color-accent-green: #2ea043;
+  /* GitHub style Green */
+  --color-accent-blue: #58a6ff;
+
+  --color-border: #30363d;
+  --color-border-subtle: #21262d;
+}
+
+@layer base {
+  body {
+    @apply bg-bg-primary text-text-primary font-sans antialiased;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(226, 67, 41, 0.05) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(88, 166, 255, 0.05) 0px, transparent 50%);
+  }
+}
+
+@layer components {
+
+  /* Card Base */
+  .card {
+    @apply bg-bg-secondary border border-border rounded-xl p-5 transition-all duration-300;
+  }
+
+  .card:hover {
+    @apply border-border shadow-lg shadow-black/20;
+  }
+
+  /* Stat Card */
+  .stat-card {
+    @apply bg-bg-tertiary border border-border-subtle rounded-xl p-5 flex flex-col justify-between;
+  }
+
+  .stat-card:hover {
+    @apply border-accent-primary/20 bg-bg-tertiary/80;
+  }
+
+  .stat-value {
+    @apply text-3xl font-bold tracking-tight;
+  }
+
+  /* Primary Button */
+  .btn-primary {
+    @apply bg-accent-primary hover:bg-accent-secondary text-white font-semibold py-2 px-6 rounded-lg transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-lg shadow-accent-primary/20;
+  }
+
+  .btn-outline {
+    @apply border border-border hover:border-text-muted hover:bg-white/5 text-text-secondary font-medium py-2 px-4 rounded-lg transition-all duration-200;
+  }
+
+  /* Input Field */
+  .input-field {
+    @apply bg-bg-tertiary border border-border rounded-lg px-4 py-2 text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-primary/50 focus:border-accent-primary transition-all duration-200 placeholder:text-text-muted/50;
+  }
+
+  /* Gradient Text */
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-accent-primary to-accent-secondary font-bold;
+  }
+
+  /* Animations */
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-bg-primary;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-border rounded-full hover:bg-text-muted/30;
+}
+
+/* Custom Select Dropdown Arrow */
+select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%238b949e' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+  padding-right: 2.5rem;
+}
