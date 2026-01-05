@@ -1,12 +1,31 @@
 import { format, startOfYear, endOfYear, eachMonthOfInterval } from 'date-fns';
 
-// Parse commit date (unified to UTC)
-function parseCommitDate(commit) {
+// Helper to get adjusted date with timezone offset
+function getAdjustedDate(commit) {
   const dateStr = commit.created_at || commit.committed_date;
   if (!dateStr) return null;
 
   const date = new Date(dateStr);
-  return date;
+  const timezoneOffset = parseInt(import.meta.env.VITE_GITLAB_TIMEZONE_OFFSET || '0');
+
+  // Create a new date shifted by the offset hours
+  const adjusted = new Date(date.getTime() + timezoneOffset * 60 * 60 * 1000);
+  return {
+    raw: date,
+    adjusted: adjusted,
+    year: adjusted.getUTCFullYear(),
+    month: adjusted.getUTCMonth() + 1,
+    date: adjusted.getUTCDate(),
+    day: adjusted.getUTCDay(),
+    hour: adjusted.getUTCHours()
+  };
+}
+
+// Parse commit date (unified to UTC)
+function parseCommitDate(commit) {
+  const dateStr = commit.created_at || commit.committed_date;
+  if (!dateStr) return null;
+  return new Date(dateStr);
 }
 
 // Calculate yearly statistics
@@ -55,20 +74,18 @@ function calculateCommitStats(commits, year) {
   const dailyData = {};
 
   commits.forEach(commit => {
-    const commitDate = parseCommitDate(commit);
-    if (!commitDate) return;
+    const data = getAdjustedDate(commit);
+    if (!data) return;
 
-    // Use UTC for year/month as API returns UTC strings
-    const commitYear = commitDate.getUTCFullYear();
-    const commitMonth = commitDate.getUTCMonth() + 1;
+    const { year: commitYear, month: commitMonth, date: commitDateVal } = data;
     const monthKey = `${commitYear}-${commitMonth.toString().padStart(2, '0')}`;
 
     if (commitYear === year && monthlyData.hasOwnProperty(monthKey)) {
       monthlyData[monthKey]++;
     }
 
-    // Daily key (UTC)
-    const dayKey = `${commitYear}-${commitMonth.toString().padStart(2, '0')}-${commitDate.getUTCDate().toString().padStart(2, '0')}`;
+    // Daily key (Adjusted)
+    const dayKey = `${commitYear}-${commitMonth.toString().padStart(2, '0')}-${commitDateVal.toString().padStart(2, '0')}`;
     dailyData[dayKey] = (dailyData[dayKey] || 0) + 1;
   });
 
@@ -188,18 +205,16 @@ function calculateActivityStats(commits) {
   const dailyData = {};
 
   commits.forEach(commit => {
-    const commitDate = parseCommitDate(commit);
-    if (!commitDate) return;
+    const data = getAdjustedDate(commit);
+    if (!data) return;
 
-    const weekday = commitDate.getUTCDay();
+    const weekday = data.day;
     weekdayData[weekday]++;
 
-    const timezoneOffset = parseInt(import.meta.env.VITE_GITLAB_TIMEZONE_OFFSET || '0');
-    let hour = (commitDate.getUTCHours() + timezoneOffset) % 24;
-    if (hour < 0) hour += 24;
+    const hour = data.hour;
     hourlyData[hour]++;
 
-    const dayKey = `${commitDate.getUTCFullYear()}-${(commitDate.getUTCMonth() + 1).toString().padStart(2, '0')}-${commitDate.getUTCDate().toString().padStart(2, '0')}`;
+    const dayKey = `${data.year}-${data.month.toString().padStart(2, '0')}-${data.date.toString().padStart(2, '0')}`;
     dailyData[dayKey] = (dailyData[dayKey] || 0) + 1;
   });
 

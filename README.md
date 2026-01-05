@@ -2,9 +2,18 @@
 
 [中文版本 (Chinese Version)](./README_CN.md)
 
-A modern, "Spotify Wrapped" style annual contribution statistics tool specifically designed for self-hosted GitLab platforms (including legacy versions).
+A modern, "Spotify Wrapped" style annual contribution statistics tool **specifically designed for private, self-hosted GitLab instances** (Internal GitLab), including support for legacy versions.
+
+> [!IMPORTANT]
+> This project was developed and extensively tested on a legacy **GitLab v8.0.1** instance. As of late 2025, GitLab has reached **v18.7+**. We warmly welcome users of newer GitLab versions to test this tool and contribute compatibility fixes or enhancements. Our ultimate goal is to provide **universal support across all GitLab versions**.
 
 ![Dashboard Preview](file:///Users/abakus/.gemini/antigravity/brain/32c38202-45ed-45ba-ae92-c3ea1381c481/uploaded_image_1767513351659.png)
+
+## 💡 Inspiration
+
+This project was inspired by the popular [git-wrapped.com](https://git-wrapped.com/) in the developer community. While that tool is excellent for public GitHub statistics, the reality is that the vast majority of a developer's daily contributions occur within **private, corporate, and self-hosted GitLab instances** (Internal GitLab). 
+
+We built this tool to allow developers working behind corporate firewalls to celebrate their year-long hard work and achievements within their private office environments.
 
 ## ✨ Features
 

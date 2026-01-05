@@ -368,7 +368,8 @@ class GitLabAPI {
       results.push(...batchResults);
 
       if (onProgress) {
-        onProgress(Math.min(i + concurrency, total), total);
+        const lastProjectName = batch[batch.length - 1]?.name || '';
+        onProgress(Math.min(i + concurrency, total), total, lastProjectName);
       }
 
       if (i + concurrency < projects.length) {

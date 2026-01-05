@@ -1,7 +1,7 @@
 import React from 'react';
 import { formatNumber } from '../utils/statistics';
 
-const ProjectList = ({ projects, projectCommits }) => {
+const ProjectList = ({ projects, projectCommits, privacyMode }) => {
   const sortedProjects = projects
     .map(project => ({
       ...project,
@@ -54,11 +54,11 @@ const ProjectList = ({ projects, projectCommits }) => {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4 className="font-medium text-text-primary text-sm truncate">
+                    <h4 className={`font-medium text-text-primary text-sm truncate transition-all duration-300 ${privacyMode ? 'blur-sm select-none' : ''}`}>
                       {project.name}
                     </h4>
                     {project.path_with_namespace && (
-                      <p className="text-xs text-text-muted truncate mt-0.5">
+                      <p className={`text-xs text-text-muted truncate mt-0.5 transition-all duration-300 ${privacyMode ? 'blur-sm select-none' : ''}`}>
                         {project.path_with_namespace}
                       </p>
                     )}

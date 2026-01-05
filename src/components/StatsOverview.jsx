@@ -1,7 +1,7 @@
 import React from 'react';
 import { formatNumber } from '../utils/statistics';
 
-const StatsOverview = ({ stats, user, year }) => {
+const StatsOverview = ({ stats, user, year, baseUrl }) => {
   const { commits, mergeRequests, projects, achievements } = stats;
 
   const statCards = [
@@ -40,10 +40,18 @@ const StatsOverview = ({ stats, user, year }) => {
   return (
     <div className="space-y-6">
       {/* Header Title */}
-      <div className="text-center space-y-2">
-        <h2 className="text-2xl md:text-3xl font-bold text-text-primary">
-          Wrapped Contributions in {year}
+      <div className="text-center pt-12 pb-8 space-y-3">
+        <div className="flex items-center justify-center gap-2 mb-1">
+          <span className="px-2 py-0.5 rounded bg-accent-primary/10 border border-accent-primary/20 text-[10px] uppercase tracking-widest text-accent-primary font-bold">
+            Self-hosted Instance
+          </span>
+          <span className="text-[10px] text-text-muted opacity-50">•</span>
+          <span className="text-[10px] text-text-muted uppercase tracking-wider">Private Server</span>
+        </div>
+        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-text-primary tracking-tight">
+          GitLab Wrapped in {year}
         </h2>
+        <div className="w-20 h-1.5 bg-accent-secondary mx-auto rounded-full opacity-60"></div>
       </div>
 
       {/* Main Stat Cards */}

@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { toPng } from 'html-to-image';
 import GitLabAPI from '../services/gitlabApi';
 import { calculateYearlyStats } from '../utils/statistics';
 import TokenInput from './TokenInput';
@@ -14,8 +15,11 @@ const GitLabWrapped = () => {
   const [stats, setStats] = useState(null);
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [loadingProgress, setLoadingProgress] = useState({ current: 0, total: 0, stage: '' });
+  const [loadingProgress, setLoadingProgress] = useState({ current: 0, total: 0, stage: '', projectName: '' });
   const [error, setError] = useState(null);
+  const [sharing, setSharing] = useState(false);
+  const [privacyMode, setPrivacyMode] = useState(false);
+  const dashboardRef = useRef(null);
 
   useEffect(() => {
     if (config) {
@@ -44,7 +48,7 @@ const GitLabWrapped = () => {
     try {
       // Step 0: Check Local Cache (unless forcing refresh)
       if (!force) {
-        setLoadingProgress({ current: 0, total: 0, stage: 'Checking local cache...' });
+        setLoadingProgress({ current: 0, total: 0, stage: 'Checking local cache...', projectName: '' });
         try {
           const cacheResponse = await fetch(`http://localhost:3001/api/cache/${tokenHash}/${config.year}`);
           const cacheResult = await cacheResponse.json();
@@ -70,7 +74,7 @@ const GitLabWrapped = () => {
         console.log('🔄 Force refresh requested, skipping cache');
       }
 
-      setLoadingProgress({ current: 0, total: 0, stage: 'Fetching user info...' });
+      setLoadingProgress({ current: 0, total: 0, stage: 'Fetching user info...', projectName: '' });
       // ... rest of the function remains the same ...
       // Step 1: Fetch user info
       const userData = await api.getCurrentUser();
@@ -83,7 +87,7 @@ const GitLabWrapped = () => {
       console.log(`Stats Range: ${config.year}-01-01 to ${config.year}-12-31 (UTC: ${yearStart.toISOString()} to ${yearEnd.toISOString()})`);
 
       // Step 3: Get potential projects
-      setLoadingProgress({ current: 0, total: 0, stage: 'Scanning project list...' });
+      setLoadingProgress({ current: 0, total: 0, stage: 'Scanning project list...', projectName: '' });
       const potentialProjects = await api.getPotentialProjectsForYear(config.year);
       console.log(`Found ${potentialProjects.length} projects with activity in the last 3 years`);
 
@@ -110,8 +114,8 @@ const GitLabWrapped = () => {
         yearEnd,
         userData,
         3,
-        (current, total) => {
-          setLoadingProgress({ current, total, stage: 'Fetching project data...' });
+        (current, total, projectName) => {
+          setLoadingProgress({ current, total, stage: 'Fetching project data...', projectName });
         }
       );
 
@@ -144,7 +148,7 @@ const GitLabWrapped = () => {
       console.log(`Fetching Completed: ${allUserCommits.length} commits, ${allUserMRs.length} MRs`);
 
       // Step 6: Calculate stats
-      setLoadingProgress({ current: 0, total: 0, stage: 'Generating stats report...' });
+      setLoadingProgress({ current: 0, total: 0, stage: 'Generating stats report...', projectName: '' });
 
       const yearlyStats = calculateYearlyStats(
         allUserCommits,
@@ -202,6 +206,37 @@ const GitLabWrapped = () => {
     setError(null);
   };
 
+  const handleShare = async () => {
+    if (dashboardRef.current === null) return;
+
+    setSharing(true);
+    try {
+      // Small delay to ensure all animations are finished
+      await new Promise(resolve => setTimeout(resolve, 800));
+
+      const dataUrl = await toPng(dashboardRef.current, {
+        cacheBust: true,
+        backgroundColor: '#0d1117', // Match bg-bg-primary
+        width: 1200, // Force a consistent width to prevent clipping
+        style: {
+          padding: '40px',
+          width: '1200px',
+          margin: '0',
+          borderRadius: '0'
+        }
+      });
+
+      const link = document.createElement('a');
+      link.download = `gitlab-wrapped-${user?.username || 'user'}-${config.year}.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch (err) {
+      console.error('Failed to generate image:', err);
+    } finally {
+      setSharing(false);
+    }
+  };
+
   if (!config) {
     return <TokenInput onSubmit={handleConfigSubmit} isLoading={loading} />;
   }
@@ -245,6 +280,11 @@ const GitLabWrapped = () => {
           <p className="text-text-muted text-sm mb-4">
             {loadingProgress.stage || 'Preparing to fetch...'}
           </p>
+          {loadingProgress.projectName && (
+            <p className="text-accent-primary text-sm font-medium mb-4 animate-pulse truncate px-4">
+              Scanning: {loadingProgress.projectName}
+            </p>
+          )}
           {loadingProgress.total > 0 && (
             <div className="space-y-2">
               <div className="w-full bg-bg-tertiary rounded-full h-2">
@@ -290,6 +330,34 @@ const GitLabWrapped = () => {
               </svg>
               <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
             </button>
+
+            <button
+              onClick={handleShare}
+              disabled={sharing}
+              className={`flex items-center gap-2 text-text-muted hover:text-text-primary transition-colors text-sm ${sharing ? 'opacity-50 cursor-not-allowed' : ''}`}
+              title="Share as Image"
+            >
+              <svg className={`w-4 h-4 ${sharing ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+              </svg>
+              <span>{sharing ? 'Generating...' : 'Share'}</span>
+            </button>
+
+            <button
+              onClick={() => setPrivacyMode(!privacyMode)}
+              className={`flex items-center gap-2 transition-colors text-sm ${privacyMode ? 'text-accent-primary' : 'text-text-muted hover:text-text-primary'}`}
+              title={privacyMode ? 'Disable Privacy Mode' : 'Enable Privacy Mode (Blur Projects)'}
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                {privacyMode ? (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                ) : (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                )}
+                {!privacyMode && <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />}
+              </svg>
+              <span>Privacy</span>
+            </button>
           </div>
 
           <div className="flex items-center gap-3">
@@ -318,8 +386,8 @@ const GitLabWrapped = () => {
           </div>
         </div>
 
-        <div className="space-y-6 animate-fade-in">
-          <StatsOverview stats={stats} user={user} year={config.year} />
+        <div ref={dashboardRef} className="space-y-6 animate-fade-in bg-bg-primary p-1">
+          <StatsOverview stats={stats} user={user} year={config.year} baseUrl={config.baseUrl} />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <CommitChart monthlyData={stats.commits.monthlyData} year={config.year} />
@@ -331,6 +399,7 @@ const GitLabWrapped = () => {
           <ProjectList
             projects={projects || []}
             projectCommits={stats.projects.projectCommits}
+            privacyMode={privacyMode}
           />
 
           <div className="text-center py-8">

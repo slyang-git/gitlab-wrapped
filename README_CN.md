@@ -2,9 +2,18 @@
 
 [English Version](./README.md)
 
-一个现代、美观、类似“Spotify Wrapped”的年度代码贡献统计工具，专为自托管 GitLab 平台（包括老旧版本）设计。
+一个现代、美观、类似“Spotify Wrapped”的年度代码贡献统计工具，**专门为企业私有化部署的 GitLab 实例（Internal GitLab）设计**，兼容各种老旧版本。
+
+> [!IMPORTANT]
+> 本项目是在非常老旧的 **GitLab v8.0.1** 版本上开发并完成测试的。目前 GitLab 官方版本已更新至 **v18.7+**。我们非常欢迎使用新版本 GitLab 的用户进行测试并**贡献兼容性修复或代码**。我们的目标是实现 **GitLab 全版本支持**。
 
 ![仪表盘预览](file:///Users/abakus/.gemini/antigravity/brain/32c38202-45ed-45ba-ae92-c3ea1381c481/uploaded_image_1767513351659.png)
+
+## 💡 灵感来源
+
+本项目灵感来源于开发者社区中非常火爆的 [git-wrapped.com](https://git-wrapped.com/)。虽然该工具在展示 GitHub 公开数据方面非常出色，但现实情况是，开发者绝大部分的日常代码提交都发生在**企业私有化部署的 GitLab 内部环境**中。
+
+我们开发这款工具，是为了让那些在公司内网环境下辛勤工作的开发者们，也能回顾和庆祝自己在私有项目中的年度成就。
 
 ## ✨ 功能特性
 
