@@ -66,6 +66,7 @@ app.post('/api/cache', (req, res) => {
 });
 
 const PORT = 3001;
-app.listen(PORT, () => {
-    console.log(`🚀 Cache server running at http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 Cache server running at http://0.0.0.0:${PORT}`);
+    console.log(`📡 Accessible on LAN for shared use`);
 });

@@ -21,6 +21,9 @@ const GitLabWrapped = () => {
   const [privacyMode, setPrivacyMode] = useState(false);
   const dashboardRef = useRef(null);
 
+  // Dynamic backend URL based on current hostname to support LAN sharing
+  const BACKEND_URL = `http://${window.location.hostname}:3001`;
+
   useEffect(() => {
     if (config) {
       fetchData();
@@ -50,7 +53,7 @@ const GitLabWrapped = () => {
       if (!force) {
         setLoadingProgress({ current: 0, total: 0, stage: 'Checking local cache...', projectName: '' });
         try {
-          const cacheResponse = await fetch(`http://localhost:3001/api/cache/${tokenHash}/${config.year}`);
+          const cacheResponse = await fetch(`${BACKEND_URL}/api/cache/${tokenHash}/${config.year}`);
           const cacheResult = await cacheResponse.json();
 
           if (cacheResult.success) {
@@ -165,7 +168,7 @@ const GitLabWrapped = () => {
 
       // Step 7: Save to Cache
       try {
-        await fetch('http://localhost:3001/api/cache', {
+        await fetch(`${BACKEND_URL}/api/cache`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
