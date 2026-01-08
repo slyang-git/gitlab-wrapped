@@ -2,7 +2,7 @@
 
 [中文版本 (Chinese Version)](./README_CN.md)
 
-A modern, "Spotify Wrapped" style annual contribution statistics tool **specifically designed for private, self-hosted GitLab instances** (Internal GitLab), including support for legacy versions.
+A modern, "Spotify Wrapped" style annual contribution statistics tool **specifically designed for private, self-hosted GitLab instances** (Internal GitLab), including support for legacy versions. It is intended to run inside your corporate intranet so it can access your company's self-hosted GitLab service.
 
 > [!IMPORTANT]
 > This project was developed and extensively tested on a legacy **GitLab v8.0.1** instance. As of late 2025, GitLab has reached **v18.7+**. We warmly welcome users of newer GitLab versions to test this tool and contribute compatibility fixes or enhancements. Our ultimate goal is to provide **universal support across all GitLab versions**.
@@ -25,6 +25,7 @@ We built this tool to allow developers working behind corporate firewalls to cel
 - 🧪 **Historical Optimization**: Intelligent scanning that skips irrelevant projects and stops early for historical years (e.g., 2014).
 - 📧 **Multi-Identity Support**: Attribute commits from multiple email addresses to a single report.
 - 🏆 **Achievement System**: Unlock badges like "Code Machine", "Persistence Paid Off", and more.
+- 🎨 **Themes**: Multiple theme styles with a strong, tech-forward vibe.
 
 ## 🚀 Tech Stack
 

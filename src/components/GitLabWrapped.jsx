@@ -19,6 +19,7 @@ const GitLabWrapped = () => {
   const [error, setError] = useState(null);
   const [sharing, setSharing] = useState(false);
   const [privacyMode, setPrivacyMode] = useState(false);
+  const [theme, setTheme] = useState('default');
   const dashboardRef = useRef(null);
 
   // Dynamic backend URL based on current hostname to support LAN sharing
@@ -29,6 +30,24 @@ const GitLabWrapped = () => {
       fetchData();
     }
   }, [config]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const themeClasses = [
+      'theme-retro',
+      'theme-terminal',
+      'theme-blueprint',
+      'theme-industrial',
+      'theme-pixel',
+      'theme-circuit',
+      'theme-dashboard',
+      'theme-mission'
+    ];
+    root.classList.remove(...themeClasses);
+    if (theme !== 'default') {
+      root.classList.add(`theme-${theme}`);
+    }
+  }, [theme]);
 
   // Helper to hash token (must match server's hash logic)
   const getTokenHash = (token) => {
@@ -361,6 +380,28 @@ const GitLabWrapped = () => {
               </svg>
               <span>Privacy</span>
             </button>
+            <div className="flex items-center gap-2 text-sm text-text-muted">
+              <span className="text-xs uppercase tracking-widest opacity-70">Themes</span>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+              <select
+                value={theme}
+                onChange={(e) => setTheme(e.target.value)}
+                className="input-field select-plain text-xs py-1.5"
+                title="Theme"
+              >
+                <option value="default">Default</option>
+                <option value="retro">Retro Web</option>
+                <option value="terminal">Terminal</option>
+                <option value="blueprint">Blueprint</option>
+                <option value="industrial">Industrial</option>
+                <option value="pixel">Pixel CRT</option>
+                <option value="circuit">Circuit Board</option>
+                <option value="dashboard">Instrument Panel</option>
+                <option value="mission">Mission Control</option>
+              </select>
+            </div>
           </div>
 
           <div className="flex items-center gap-3">
