@@ -7,7 +7,7 @@ A modern, "Spotify Wrapped" style annual contribution statistics tool **specific
 > [!IMPORTANT]
 > This project was developed and extensively tested on a legacy **GitLab v8.0.1** instance. As of late 2025, GitLab has reached **v18.7+**. We warmly welcome users of newer GitLab versions to test this tool and contribute compatibility fixes or enhancements. Our ultimate goal is to provide **universal support across all GitLab versions**.
 
-![Dashboard Preview](file:///Users/abakus/.gemini/antigravity/brain/32c38202-45ed-45ba-ae92-c3ea1381c481/uploaded_image_1767513351659.png)
+![Dashboard Preview](./docs/gitlab-wrapped-2025.png)
 
 ## 💡 Inspiration
 
@@ -57,7 +57,7 @@ We built this tool to allow developers working behind corporate firewalls to cel
 3. **Configure Environment**
    Create a `.env` file in the root directory (refer to `.env.example`):
    ```env
-   VITE_GITLAB_BASE_URL=https://your-gitlab.com/api/v4
+   VITE_GITLAB_BASE_URL=https://your-gitlab.com/api/v3(or v4)
    VITE_GITLAB_SECONDARY_EMAILS=email1@example.com,email2@example.com
    VITE_GITLAB_TIMEZONE_OFFSET=8
    ```

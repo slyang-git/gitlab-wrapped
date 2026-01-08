@@ -7,7 +7,7 @@
 > [!IMPORTANT]
 > 本项目是在非常老旧的 **GitLab v8.0.1** 版本上开发并完成测试的。目前 GitLab 官方版本已更新至 **v18.7+**。我们非常欢迎使用新版本 GitLab 的用户进行测试并**贡献兼容性修复或代码**。我们的目标是实现 **GitLab 全版本支持**。
 
-![仪表盘预览](file:///Users/abakus/.gemini/antigravity/brain/32c38202-45ed-45ba-ae92-c3ea1381c481/uploaded_image_1767513351659.png)
+![仪表盘预览](./docs/gitlab-wrapped-2025.png)
 
 ## 💡 灵感来源
 
